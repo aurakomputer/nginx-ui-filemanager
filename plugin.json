@@ -4,8 +4,11 @@
   "version": "0.1.0",
   "api_version": 1,
   "server": {
-    "command": ["node", "server/main.js"],
-    "lifecycle": "on_demand"
+    "executables": {
+      "linux-amd64": "dist/linux-amd64/filemanager"
+    },
+    "lifecycle": "on_demand",
+    "idle_timeout_seconds": 300
   },
   "webapp": {
     "bundle_path": "webapp/dist/main.js",
@@ -15,5 +18,21 @@
   "permissions": ["network"],
   "http": {
     "listen": "unix"
-  }
+  },
+  "config_schema": [
+    {
+      "key": "root_dir",
+      "label": "Root Directory",
+      "type": "string",
+      "default": "/var/www",
+      "description": "The base directory (sandbox) accessible by the File Manager."
+    },
+    {
+      "key": "allowed_edit",
+      "label": "Allow Edit & Delete",
+      "type": "boolean",
+      "default": false,
+      "description": "Allow users to modify, create, or delete files and folders."
+    }
+  ]
 }
