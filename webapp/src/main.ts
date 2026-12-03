@@ -1,19 +1,21 @@
 import { defineNginxUIPlugin, registerPlugin } from "@nginxui/plugin-sdk";
-import FileManagerPage from "./FileManagerPage.vue";
+import FileManager from "./FileManagerPage.vue";
+import Settings from "./Settings.vue";
 
 registerPlugin(
   "io.github.aurakomputer.filemanager",
   defineNginxUIPlugin({
     setup(registry) {
-      // Daftarkan rute, tambahkan entri "File Manager" di sidebar
       registry.registerRoute({
         path: "filemanager",
-        component: FileManagerPage,
+        name: "FileManager",
+        component: FileManager,
         meta: { title: "File Manager" },
       });
+
+      // Mendaftarkan panel pengaturan ke halaman Settings/Preference plugin
+      registry.registerSettingsPanel(Settings);
     },
-    teardown() {
-      // Bersihkan timer atau koneksi jika ada
-    },
+    teardown() {},
   }),
 );

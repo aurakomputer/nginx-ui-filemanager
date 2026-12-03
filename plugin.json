@@ -19,20 +19,23 @@
   "http": {
     "listen": "unix"
   },
-  "config_schema": [
-    {
-      "key": "root_dir",
-      "label": "Root Directory",
-      "type": "string",
-      "default": "/var/www",
-      "description": "The base directory (sandbox) accessible by the File Manager."
-    },
-    {
-      "key": "allowed_edit",
-      "label": "Allow Edit & Delete",
-      "type": "boolean",
-      "default": false,
-      "description": "Allow users to modify, create, or delete files and folders."
-    }
-  ]
+  "settings_schema": {
+    "header": "File Manager settings.",
+    "settings": [
+      {
+        "key": "root_dir",
+        "display_name": "Root Directory",
+        "type": "text",
+        "default": "/var/www",
+        "help_text": "The base directory (sandbox) accessible by the File Manager."
+      },
+      {
+        "key": "allowed_edit",
+        "display_name": "Allow Edit & Delete",
+        "type": "bool",
+        "default": true,
+        "help_text": "Allow users to modify, create, or delete files and folders."
+      }
+    ]
+  }
 }
