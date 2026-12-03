@@ -2,30 +2,39 @@
   "id": "io.github.aurakomputer.filemanager",
   "name": "File Manager",
   "version": "0.1.0",
-  "description": "File Manager DNS-01 challenge plugin",
-  "i18n": {
-    "zh_CN": {
-      "name": "File Manager",
-      "description": "File Manager DNS-01 验证插件"
-    }
-  },
   "api_version": 1,
   "server": {
-    "command": ["node", "server/main.js"],
-    "lifecycle": "resident"
+    "executables": {
+      "linux-amd64": "dist/linux-amd64/filemanager"
+    },
+    "lifecycle": "on_demand",
+    "idle_timeout_seconds": 300
   },
-  "capabilities": ["dns01"],
+  "webapp": {
+    "bundle_path": "webapp/dist/main.js",
+    "style_path": "webapp/dist/style.css"
+  },
+  "capabilities": ["http"],
   "permissions": ["network"],
-  "dns01": {
-    "providers": [
+  "http": {
+    "listen": "unix"
+  },
+  "settings_schema": {
+    "header": "File Manager settings.",
+    "settings": [
       {
-        "name": "File Manager",
-        "code": "filemanager",
-        "form": {
-          "fields": [
-            { "key": "FILEMANAGER_API_TOKEN", "label": "API token", "group": "credential", "secret": true }
-          ]
-        }
+        "key": "root_dir",
+        "display_name": "Root Directory",
+        "type": "text",
+        "default": "/var/www",
+        "help_text": "The base directory (sandbox) accessible by the File Manager."
+      },
+      {
+        "key": "allowed_edit",
+        "display_name": "Allow Edit & Delete",
+        "type": "bool",
+        "default": true,
+        "help_text": "Allow users to modify, create, or delete files and folders."
       }
     ]
   }
