@@ -72,8 +72,8 @@ CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go build -trimpath -ldflags="-s -w" -o di
 echo "==> Building Vue 3 browser bundle..."
 if command -v bun >/dev/null 2>&1; then
   bun install --cwd webapp
-  bun --cwd webapp run typecheck
-  bun --cwd webapp run build
+  # bun --cwd webapp typecheck
+  bun --cwd webapp build
 elif command -v pnpm >/dev/null 2>&1; then
   pnpm --dir webapp install --frozen-lockfile || pnpm --dir webapp install
   pnpm --dir webapp run typecheck

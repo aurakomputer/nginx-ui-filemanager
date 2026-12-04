@@ -14,7 +14,7 @@ registerPlugin(
       });
 
       // Mendaftarkan panel pengaturan ke halaman Settings/Preference plugin
-      registry.registerSettingsPanel(Settings);
+      // registry.registerSettingsPanel(Settings);
     },
     teardown() {},
   }),
