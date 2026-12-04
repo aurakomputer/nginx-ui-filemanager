@@ -4,6 +4,7 @@ import (
 	"archive/tar"
 	"archive/zip"
 	"compress/gzip"
+	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -45,7 +46,7 @@ func NewFileManagerPlugin() *FileManagerPlugin {
 	if rawCfg := os.Getenv("NGINX_UI_PLUGIN_CONFIG"); rawCfg != "" {
 		_ = json.Unmarshal([]byte(rawCfg), &cfg)
 	}
-	if cfg.RootDir == "" {
+	if strings.TrimSpace(cfg.RootDir) == "" {
 		cfg.RootDir = "/var/www"
 	}
 	cfg.RootDir = filepath.Clean(cfg.RootDir)
@@ -53,12 +54,6 @@ func NewFileManagerPlugin() *FileManagerPlugin {
 	p := &FileManagerPlugin{config: cfg}
 	p.loadSavedConfig()
 	return p
-}
-
-func (p *FileManagerPlugin) getConfig() PluginConfig {
-	p.mu.RLock()
-	defer p.mu.RUnlock()
-	return p.config
 }
 
 func (p *FileManagerPlugin) configFilePath() string {
@@ -83,14 +78,28 @@ func (p *FileManagerPlugin) loadSavedConfig() {
 }
 
 func (p *FileManagerPlugin) applySettings(raw map[string]any) {
+	if raw == nil {
+		return
+	}
 	p.mu.Lock()
-	defer p.mu.Unlock()
 	if rootDir, ok := raw["root_dir"].(string); ok && strings.TrimSpace(rootDir) != "" {
 		p.config.RootDir = filepath.Clean(rootDir)
 	}
 	if allowedEdit, ok := raw["allowed_edit"].(bool); ok {
 		p.config.AllowedEdit = allowedEdit
 	}
+	cfgCopy := p.config
+	p.mu.Unlock()
+
+	if bytes, err := json.MarshalIndent(cfgCopy, "", "  "); err == nil {
+		_ = os.WriteFile(p.configFilePath(), bytes, 0600)
+	}
+}
+
+func (p *FileManagerPlugin) getConfig() PluginConfig {
+	p.mu.RLock()
+	defer p.mu.RUnlock()
+	return p.config
 }
 
 func (p *FileManagerPlugin) resolveSafePath(requestedPath string) (string, error) {
@@ -926,25 +935,6 @@ func (p *FileManagerPlugin) HTTPHandler() http.Handler {
 		writeJSON(w, http.StatusOK, map[string]bool{"success": true})
 	})
 
-	// GET /config
-	mux.HandleFunc("GET /config", func(w http.ResponseWriter, r *http.Request) {
-		writeJSON(w, http.StatusOK, p.getConfig())
-	})
-
-	// POST /config
-	mux.HandleFunc("POST /config", func(w http.ResponseWriter, r *http.Request) {
-		var raw map[string]any
-		if err := json.NewDecoder(r.Body).Decode(&raw); err != nil {
-			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid payload"})
-			return
-		}
-		p.applySettings(raw)
-		if bytes, err := json.MarshalIndent(p.getConfig(), "", "  "); err == nil {
-			_ = os.WriteFile(p.configFilePath(), bytes, 0600)
-		}
-		writeJSON(w, http.StatusOK, map[string]bool{"success": true})
-	})
-
 	return mux
 }
 
@@ -952,5 +942,9 @@ func main() {
 	plugin := NewFileManagerPlugin()
 	sdk.Serve(sdk.Plugin{
 		HTTP: plugin.HTTPHandler(),
+		Configure: func(ctx context.Context, settings map[string]any) error {
+			plugin.applySettings(settings)
+			return nil
+		},
 	})
 }

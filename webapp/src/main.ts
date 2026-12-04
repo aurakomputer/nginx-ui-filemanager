@@ -1,6 +1,5 @@
 import { defineNginxUIPlugin, registerPlugin } from "@nginxui/plugin-sdk";
 import FileManager from "./FileManagerPage.vue";
-import Settings from "./Settings.vue";
 
 registerPlugin(
   "io.github.aurakomputer.filemanager",
